@@ -1,41 +1,34 @@
-# 📊 ESP32 Library Occupancy Display (Smart Gateway UI)
+# Bảng hiển thị số người trong thư viện (ESP32)
 
-![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white)
-![ESP32](https://img.shields.io/badge/ESP32-E7352C?style=for-the-badge&logo=espressif&logoColor=white)
-![PlatformIO](https://img.shields.io/badge/PlatformIO-F6822B?style=for-the-badge&logo=PlatformIO&logoColor=white)
-![Wokwi](https://img.shields.io/badge/Wokwi-Simulator-01CBA3?style=for-the-badge&logo=codeforces&logoColor=white)
+Người thực hiện: Nguyễn Đình Nhật Nguyên (MSSV 23521043), ngành Kỹ thuật Máy tính, Trường Đại học Công nghệ Thông tin (UIT).
 
-Dự án phát triển Giao diện hiển thị thời gian thực cho hệ thống đếm người tại thư viện, sử dụng vi điều khiển ESP32. 
+Đây là phần giao diện của một hệ thống đếm người ra vào thư viện. Bảng LED đặt ở cổng, cho sinh viên biết trong thư viện đang có bao nhiêu người trên tổng số 50 chỗ và còn vào được hay không.
 
-**Người thực hiện:** Nguyễn Đình Nhật Nguyên (MSSV: 23521043)  
-**Chuyên ngành:** Kỹ thuật Máy tính - Đại học Công nghệ Thông tin (UIT)
+Bảng thật dùng LED ma trận P5 HUB75. Wokwi chưa giả lập được loại này, nên bản demo chạy trên ma trận NeoPixel 64 x 32 với thư viện FastLED. Phần vẽ chữ số, font và logic hiển thị không phụ thuộc vào loại LED. Khi chuyển sang HUB75 chỉ cần thay thư viện điều khiển LED.
 
-## 📑 Giới thiệu chung
-Đây là module "Giao diện vật lý" (Physical UI) được thiết kế để đặt tại cổng thư viện. Hệ thống đóng vai trò như một hàng rào thị giác tự động, hướng dẫn sinh viên ra vào dựa trên sức chứa thực tế của không gian, nhằm thay thế hoàn toàn việc nhắc nhở thủ công của thủ thư.
+## Bảng hiển thị gì
 
-*Lưu ý: Do nền tảng Wokwi không hỗ trợ trực tiếp LED Matrix P5 HUB75, bản Demo này sử dụng ma trận NeoPixel 64x32. Tuy nhiên, giải thuật Pixel Mapping, Custom Font và State Machine được giữ nguyên để dễ dàng port sang phần cứng thật (HUB75) bằng cách thay thế thư viện ở tầng thấp.*
+- Viền xanh dương ở mép trên và mép dưới.
+- Số người hiện tại theo dạng `XX/50` ở giữa màn hình. Dưới 50 người thì số màu xanh lá, đủ 50 thì chuyển sang đỏ.
+- Khi đủ 50 người, chữ `FULL` màu đỏ nhấp nháy bên dưới.
+- Chữ số và chữ cái dùng font 5 x 3 tự định nghĩa trong `main.cpp`, vẽ bằng hàm `drawSprite`.
 
-## ✨ Tính năng nổi bật (Bản Demo)
-- **Real-time Occupancy UI:** Hiển thị số lượng người hiện tại theo định dạng `XX/50` ở giữa tâm màn hình.
-- **Dynamic Color Cues:**
-  - 🟢 **Xanh lá:** Sức chứa an toàn (<50 người), cho phép đi vào.
-  - 🔴 **Đỏ báo động:** Quá tải (≥50 người).
-- **Non-blocking State Machine:** Hệ thống không sử dụng các lệnh dừng cứng (`delay` dài hoặc `while(true)`). Giao diện liên tục lắng nghe biến động để cập nhật ngay lập tức.
-- **Blinking Alert:** Khi đạt tối đa 50 người, chữ `FULL` sẽ chớp tắt liên tục màu đỏ để tạo sự chú ý.
-- **Smart Simulator Logic:** Tích hợp bộ tạo dữ liệu ngẫu nhiên thông minh để mô phỏng luồng người:
-  - Bình thường: 70% xác suất có người vào, 30% người ra.
-  - Khi thư viện đầy (50 người): Chặn hoàn toàn luồng vào (0%), chỉ cho phép luồng ra (30% xác suất) để hệ thống tự động mở lại cửa.
-- **Memory Optimization:** Sử dụng bộ Custom Font 5x3 tự định nghĩa thay vì dùng font thư viện có sẵn để tiết kiệm tối đa dung lượng SRAM của chip.
+## Dữ liệu giả lập
 
-## 🛠 Cấu trúc dự án
-- `main.cpp`: Chứa logic điều khiển chính, thuật toán vẽ (drawSprite) và State Machine.
-- `diagram.json`: Cấu hình sơ đồ đấu dây cho trình giả lập Wokwi.
-- `wokwi.toml`: Cấu hình môi trường build (PlatformIO) cho Wokwi.
+Bản demo chưa nối với cảm biến đếm người. Số người được sinh ngẫu nhiên, cứ 300 ms cập nhật một lần:
 
-## 🚀 Hướng dẫn chạy thử (Simulator)
-1. Cài đặt extension **Wokwi Simulator** trên VS Code.
-2. Mở dự án này bằng **PlatformIO**.
-3. Build project để tạo ra file `.elf` và `.bin` trong thư mục `.pio/build/esp32dev/`.
-4. Mở file `diagram.json` và nhấn nút **Play** của Wokwi để xem hệ thống hoạt động.
+- Khi chưa đủ 50 người: 70% khả năng thêm một người, 30% khả năng bớt một người, không xuống dưới 0.
+- Khi đủ 50 người: Không cho vào thêm, mỗi lần có 30% khả năng một người đi ra.
 
----
+## Chạy thử trên Wokwi
+
+1. Cài extension Wokwi Simulator và PlatformIO cho VS Code.
+2. Mở thư mục dự án bằng PlatformIO rồi build. File `firmware.bin` và `firmware.elf` sẽ nằm trong `.pio/build/esp32dev/`.
+3. Mở `diagram.json` và bấm nút chạy của Wokwi.
+
+## Cấu trúc
+
+- `src/main.cpp`: Toàn bộ chương trình (vẽ màn hình, font, sinh dữ liệu).
+- `platformio.ini`: Cấu hình board `esp32dev` và thư viện FastLED.
+- `diagram.json`: Sơ đồ nối dây cho Wokwi. Dây dữ liệu LED nối chân GPIO 25.
+- `wokwi.toml`: Đường dẫn tới firmware cho Wokwi.
